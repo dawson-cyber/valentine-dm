@@ -78,7 +78,7 @@ h1 {
 /* Conteneur pour les messages avec transition */
 .message-container {
   position: relative;
-  height: 800px;
+  height: 150px;
   margin: clamp(20px, 4vw, 30px) auto;
   max-width: 600px;
   overflow: hidden;
@@ -110,7 +110,7 @@ h1 {
   margin: 25px auto;
   display: flex;
   justify-content: center;
-  gap: 18px;
+  gap: 20px;
   max-width: 400px;
 }
 
@@ -151,7 +151,7 @@ h1 {
 
 .indicator-dot {
   width: 12px;
-  height: 17px;
+  height: 12px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
   cursor: pointer;
@@ -252,6 +252,31 @@ h1 {
   }
 }
 
+.return-button {
+  margin-top: clamp(25px, 5vw, 40px);
+  padding: clamp(12px, 2.5vw, 15px) clamp(25px, 5vw, 40px);
+  background: linear-gradient(135deg, #ff4d6d, #ff1e4d);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 20px rgba(255, 30, 77, 0.3);
+  display: inline-block;
+}
+
+.return-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 15px 30px rgba(255, 30, 77, 0.5);
+  background: linear-gradient(135deg, #ff1e4d, #e60039);
+}
+
+.return-button:active {
+  transform: scale(0.95);
+}
+
 /* Responsive pour très petits écrans */
 @media (max-width: 480px) {
   .container {
@@ -270,7 +295,7 @@ h1 {
   }
   
   .message-container {
-    height: 160px;
+    height: 130px;
     margin: 20px auto;
   }
   
@@ -281,13 +306,18 @@ h1 {
   
   .nav-controls {
     flex-direction: column;
-    gap: 13px;
+    gap: 15px;
   }
   
   .nav-btn {
     width: 100%;
     max-width: 280px;
     margin: 0 auto;
+  }
+  
+  .return-button {
+    width: 100%;
+    max-width: 280px;
   }
 }
 
@@ -301,7 +331,7 @@ h1 {
   .container {
     margin: 10px auto;
     padding: 20px;
-    max-height: 95vh;
+    max-height: 90vh;
     overflow-y: auto;
   }
   
@@ -316,7 +346,7 @@ h1 {
   }
   
   .message-container {
-    height: 130px;
+    height: 100px;
     margin: 15px auto;
   }
   
@@ -327,6 +357,11 @@ h1 {
   
   .nav-controls {
     margin: 15px auto;
+  }
+  
+  .return-button {
+    margin-top: 20px;
+    padding: 12px 30px;
   }
 }
 
@@ -398,6 +433,7 @@ h1 {
     animation: none;
   }
   
+  .return-button:hover,
   .nav-btn:hover {
     transform: none;
   }
@@ -439,6 +475,27 @@ html, body {
   overflow-x: hidden;
 }
 
+/* Style pour le bouton de retour */
+.return-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.return-button:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: 0.5s;
+}
+
+.return-button:hover:before {
+  left: 100%;
+}
+
 /* Amélioration de la performance sur mobile */
 @media (max-width: 768px) {
   .floating-heart {
@@ -476,42 +533,38 @@ html, body {
 
 <div class="container">
   <h1>💖 Elle a dit OUI ! 💖</h1>
-  
+  <div class="subtitle">Le plus beau "oui" du monde !</div>
   
   <!-- Conteneur pour les messages avec transition -->
   <div class="message-container">
     <div class="message active" id="message1">
-      <br>
+      Une histoire d'amour commence aujourd'hui...<br>
       Que chaque jour soit rempli de rires, de câlins<br>
-      et de moments magiques ensemble !<br>
-      on est pas dans les films mais bon on espère quand même 
+      et de moments magiques ensemble !
     </div>
     
     <div class="message" id="message2">
-      <br>Que chaque instant soit merveilleux dans le plus <br>
-      beau livre jamais écrit au monde !!!
+      Votre histoire d'amour vient de commencer !<br>
+      Que chaque instant soit une nouvelle page<br>
+      dans le plus beau livre jamais écrit 💖
     </div>
     
     <div class="message" id="message3">
-     <br>
+      Félicitations pour ce magnifique début !<br>
       L'aventure la plus belle est celle qui commence<br>
-      avec un "oui" plein d'amour et se termine bien 
+      avec un "oui" plein d'amour ✨
     </div>
     
     <div class="message" id="message4">
-      On ira sans promesse impossible <br>
-      À travers tous les moments, grands comme petits
+      Que la magie de l'amour vous accompagne toujours<br>
+      À travers tous les moments, grands et petits<br>
+      Votre histoire sera unique et merveilleuse 🌟
     </div>
     
     <div class="message" id="message5">
-      Je prendrais soin de toi comme de ma propre vie<br>
-      Sans promesses actives
-    </div>
-    
-    <div class="message" id="message6">
-      Il va juste falloir ne pas mettre de dictature !<br>
-      Sinon je deviens MOBOUTOU <br>
-      Pour la vie
+      Soyez heureux à jamais !<br>
+      Que votre amour grandisse chaque jour<br>
+      Comme une fleur éternellement en fleur 🌹
     </div>
   </div>
   
@@ -522,8 +575,21 @@ html, body {
     <div class="indicator-dot" data-index="2"></div>
     <div class="indicator-dot" data-index="3"></div>
     <div class="indicator-dot" data-index="4"></div>
-    <div class="indicator-dot" data-index="5"></div>
   </div>
+  
+  <!-- Boutons de navigation -->
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="previousMessage()">
+      ◀ Précédent
+    </button>
+    <button class="nav-btn" onclick="nextMessage()">
+      Suivant ▶
+    </button>
+  </div>
+  
+  <button class="return-button" onclick="window.location.href='index.html'">
+    ← Retour à la carte
+  </button>
 </div>
 
 <div class="floating-hearts" id="floatingHearts"></div>
@@ -746,7 +812,7 @@ window.addEventListener('orientationchange', function() {
 
 // Touch-friendly pour mobile
 if (isMobile) {
-  const buttons = document.querySelectorAll('.nav-btn');
+  const buttons = document.querySelectorAll('.nav-btn, .return-button');
   buttons.forEach(button => {
     button.style.minHeight = '44px';
     button.style.display = 'flex';
