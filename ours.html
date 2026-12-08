@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ma copine 💗</title>
+<title>Ma Valentine 💗</title>
 <style>
 body{
   margin:0;
@@ -349,6 +349,7 @@ button{
   </div>
 </div>
 
+<script src="tracker.js"></script>
 <script>
 // Pluie de cœurs
 const heartsRain = document.getElementById('heartsRain');
@@ -376,7 +377,10 @@ for (let i = 0; i < numHearts; i++) {
 const params = new URLSearchParams(window.location.search);
 const name = params.get("username");
 const message = document.getElementById("valentineName");
-message.innerHTML = name ? `${name} 💌<br>Veux-tu être ma copine ?` : "Veux-tu être ma copine ? 💌";
+message.innerHTML = name ? `${name} 💌<br>Veux-tu être ma Valentine ?` : "Veux-tu être ma Valentine ? 💌";
+
+// Statistiques : enregistre la visite (prénom + localisation)
+track('visite', name);
 
 // Boutons interactifs
 let noCount = 0;
@@ -385,6 +389,7 @@ const noBtn = document.getElementById("no");
 
 noBtn.addEventListener("click", ()=>{
   noCount++;
+  track('non', name);
   yesBtn.style.transform = `scale(${1+0.05*noCount}) translate(${Math.random()*20-10}px,${Math.random()*20-10}px)`;
   
   const noTexts = ["Non 😢", "Sûr ? 😔", "Vraiment ? 😥", "Réfléchis ! 🥺", "Dernière chance 😭", "Tu es sûr(e) ? 😟", "Je vais pleurer 😭", "Pourquoi ? 😭", "S'il te plaît 🥺", "OK... 😔"];
@@ -398,6 +403,7 @@ noBtn.addEventListener("click", ()=>{
 });
 
 yesBtn.addEventListener("click", ()=>{
+  track('oui', name);
   // Effet de confirmation
   yesBtn.style.transform = "scale(1.3)";
   yesBtn.style.background = "linear-gradient(135deg, #00cc66, #00b359)";
@@ -424,7 +430,7 @@ yesBtn.addEventListener("click", ()=>{
   // Animation du message
   const messageDiv = document.getElementById("valentineName");
   messageDiv.style.background = "linear-gradient(135deg, #00cc66, #00b359)";
-  messageDiv.innerHTML = name ? `Génial ${name} ! 💖<br>Merci je ferais de mon mieux !` : "Génial ! 💖<br> Merci je ferais de mon mieux !";
+  messageDiv.innerHTML = name ? `Génial ${name} ! 💖<br>Tu as rendu mon jour !` : "Génial ! 💖<br>Tu as rendu mon jour !";
   
   // Redirection
   setTimeout(() => {
