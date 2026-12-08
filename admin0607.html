@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin 💗</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#ffccd5,#ff8fab);min-height:100vh;padding:20px;color:#333}
+.card{background:#fff;border-radius:20px;padding:30px;max-width:1100px;margin:0 auto;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+h1{color:#ff4d6d;margin-bottom:20px;text-align:center}
+.login{display:flex;gap:10px;max-width:420px;margin:0 auto}
+input{flex:1;padding:12px;border:2px solid #ff8fab;border-radius:12px;font-size:16px}
+button{padding:12px 20px;border:none;border-radius:12px;background:#ff4d6d;color:#fff;font-weight:bold;cursor:pointer;font-size:15px}
+button:hover{background:#e60039}
+.err{color:#c33;text-align:center;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:25px 0}
+.stat{background:#fff0f3;border-radius:15px;padding:18px;text-align:center}
+.stat b{display:block;font-size:2rem;color:#ff4d6d}
+.tools{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#ff4d6d;color:#fff;padding:10px;text-align:left;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #eee;white-space:nowrap}
+tr:hover{background:#fff0f3}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>📊 Statistiques Valentine</h1>
+
+  <div id="loginBox">
+    <div class="login">
+      <input type="password" id="mot" placeholder="Mot secret..." autocomplete="off">
+      <button id="go">Entrer</button>
+    </div>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="sPers">0</b>Personnes</div>
+      <div class="stat"><b id="sOui">0</b>Clics Oui</div>
+      <div class="stat"><b id="sNon">0</b>Clics Non</div>
+    </div>
+    <div class="tools">
+      <button id="csv">📥 Télécharger le CSV</button>
+      <button id="refresh">🔄 Actualiser</button>
+      <button id="out">🚪 Quitter</button>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr>
+          <th>Prénom</th><th>Ville</th><th>Région</th><th>Pays</th>
+          <th>Clics Oui</th><th>Clics Non</th><th>Première visite</th><th>Dernière activité</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="tracker.js"></script>
+<script>
+let data = [];
+let motSaisi = "";
+const $ = id => document.getElementById(id);
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(d){ return d ? new Date(d).toLocaleString("fr-FR") : ""; }
+
+async function charger(mot){
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/get_stats", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY
+    },
+    body: JSON.stringify({ mot })
+  });
+  if (!r.ok) throw new Error("refus");
+  return r.json();
+}
+
+function afficher(){
+  $("sPers").textContent = data.length;
+  $("sOui").textContent = data.reduce((a,x)=>a+x.clics_oui,0);
+  $("sNon").textContent = data.reduce((a,x)=>a+x.clics_non,0);
+  $("rows").innerHTML = data.map(x => `<tr>
+    <td><strong>${esc(x.prenom) || "—"}</strong></td>
+    <td>${esc(x.ville)}</td><td>${esc(x.region)}</td><td>${esc(x.pays)}</td>
+    <td>${x.clics_oui}</td><td>${x.clics_non}</td>
+    <td>${fmt(x.premiere_visite)}</td><td>${fmt(x.derniere_activite)}</td></tr>`).join("");
+}
+
+async function entrer(){
+  $("err").textContent = "";
+  motSaisi = $("mot").value;
+  try {
+    data = await charger(motSaisi);
+    $("loginBox").classList.add("hidden");
+    $("dash").classList.remove("hidden");
+    afficher();
+  } catch(e){
+    $("err").textContent = "Mot secret incorrect ❌";
+  }
+}
+
+function telechargerCSV(){
+  const cell = v => {
+    let t = String(v ?? "");
+    if (/^[=+\-@]/.test(t)) t = "'" + t; // évite l'injection de formules Excel
+    return '"' + t.replace(/"/g,'""') + '"';
+  };
+  const head = ["Prénom","Ville","Région","Pays","Clics Oui","Clics Non","Première visite","Dernière activité"];
+  const lines = [head.map(cell).join(";")].concat(
+    data.map(x => [x.prenom,x.ville,x.region,x.pays,x.clics_oui,x.clics_non,fmt(x.premiere_visite),fmt(x.derniere_activite)].map(cell).join(";"))
+  );
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "valentine_stats_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("go").onclick = entrer;
+$("mot").addEventListener("keydown", e => { if(e.key === "Enter") entrer(); });
+$("csv").onclick = telechargerCSV;
+$("refresh").onclick = async () => { data = await charger(motSaisi); afficher(); };
+$("out").onclick = () => { motSaisi = ""; data = []; $("mot").value = ""; $("dash").classList.add("hidden"); $("loginBox").classList.remove("hidden"); };
+</script>
+</body>
+</html>
