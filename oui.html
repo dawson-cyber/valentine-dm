@@ -2,58 +2,53 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>💖 Oui ! 💖</title>
 <style>
-/* Reset et base responsive */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
   min-height: 100vh;
-  background: linear-gradient(135deg, #ffccd5 0%, #ff8fab 50%, #ff4d6d 100%);
+  min-height: 100dvh;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   overflow-x: hidden;
+  background: linear-gradient(135deg, #ffccd5 0%, #ff8fab 50%, #ff4d6d 100%);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  position: relative;
-  padding: 20px;
 }
 
 .container {
-  text-align: center;
-  z-index: 10;
   position: relative;
-  padding: clamp(30px, 5vw, 40px);
+  z-index: 10;
+  width: 100%;
+  max-width: 900px;
+  margin: auto; /* centre sans couper le haut si la page est plus grande que l'écran */
+  padding: clamp(20px, 5vw, 40px) clamp(14px, 4vw, 40px);
+  text-align: center;
   background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  border-radius: clamp(25px, 4vw, 30px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
   border: 2px solid rgba(255, 255, 255, 0.3);
-  animation: float 3s ease-in-out infinite;
-  width: min(95%, 900px);
-  margin: 20px 0;
+  border-radius: clamp(20px, 4vw, 30px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  animation: appear 1s ease both, float 3s ease-in-out 1s infinite;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(clamp(-10px, -2vw, -20px)); }
-}
+@keyframes appear { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
 h1 {
   color: white;
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
-  text-align: center;
-  text-shadow: 0 0 20px #e60039, 0 0 40px #ff1e4d;
-  margin: 0;
-  padding: clamp(15px, 3vw, 20px);
-  letter-spacing: clamp(1px, 0.5vw, 2px);
-  animation: glow 2s ease-in-out infinite alternate;
+  font-size: clamp(1.35rem, 7vw, 4.5rem);
   line-height: 1.2;
+  overflow-wrap: break-word;
+  animation: glow 2s ease-in-out infinite alternate;
 }
 
 @keyframes glow {
@@ -62,810 +57,326 @@ h1 {
 }
 
 .subtitle {
+  margin-top: 12px;
   color: white;
-  font-size: clamp(1.3rem, 4vw, 2rem);
-  margin-top: clamp(15px, 3vw, 20px);
   opacity: 0.9;
   font-weight: 300;
-  animation: fadeIn 2s ease-in-out;
+  font-size: clamp(1.05rem, 4.5vw, 2rem);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 0.9; transform: translateY(0); }
-}
-
-/* Conteneur pour les messages avec transition */
+/* Les messages sont superposés dans une grille :
+   la hauteur s'adapte au plus long, rien n'est coupé */
 .message-container {
-  position: relative;
-  height: 150px;
-  margin: clamp(20px, 4vw, 30px) auto;
+  display: grid;
   max-width: 600px;
-  overflow: hidden;
+  margin: clamp(16px, 4vw, 30px) auto 0;
 }
 
 .message {
-  color: white;
-  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-  padding: clamp(15px, 3vw, 20px);
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: clamp(15px, 3vw, 20px);
-  line-height: 1.6;
-  position: absolute;
-  width: 100%;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 1s ease-in-out, transform 1s ease-in-out;
-}
-
-.message.active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Contrôles de navigation */
-.nav-controls {
-  margin: 25px auto;
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  max-width: 400px;
-}
-
-.nav-btn {
-  padding: 12px 25px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  border-radius: 25px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: all 0.3s;
+  grid-area: 1 / 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 140px;
   justify-content: center;
+  padding: clamp(14px, 3vw, 20px);
+  color: white;
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  line-height: 1.6;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s, visibility 0.6s;
 }
 
-.nav-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-}
+.message.active { opacity: 1; visibility: visible; transform: translateY(0); }
 
-.nav-btn:active {
-  transform: translateY(-1px);
-}
+.message-indicator { display: flex; justify-content: center; margin: 8px 0; }
 
-/* Indicateur de message */
-.message-indicator {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 20px auto;
-}
-
+/* Zone tactile de 32px, point visible de 12px */
 .indicator-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.indicator-dot::before {
+  content: '';
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.4);
   transition: all 0.3s;
 }
 
-.indicator-dot.active {
+.indicator-dot.active::before {
   background: white;
   transform: scale(1.3);
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 
-.heart-burst {
-  position: absolute;
-  font-size: clamp(20px, 4vw, 30px);
-  animation: burst 1.5s ease-out forwards;
-  z-index: 1;
+.nav-controls { display: flex; gap: 12px; max-width: 400px; margin: 0 auto; }
+
+.nav-btn, .return-button {
+  min-height: 48px;
+  border-radius: 50px;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
+
+.nav-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.return-button {
+  width: 100%;
+  max-width: 400px;
+  margin-top: 16px;
+  padding: 12px 24px;
+  font-weight: bold;
+  border: 0;
+  background: linear-gradient(135deg, #ff4d6d, #ff1e4d);
+  box-shadow: 0 10px 20px rgba(255, 30, 77, 0.3);
+}
+
+.nav-btn:active, .return-button:active { transform: scale(0.96); }
+
+/* Effets de survol seulement avec une souris */
+@media (hover: hover) {
+  .nav-btn:hover, .return-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Calque unique pour les décorations : elles ne font plus défiler la page */
+.effects { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+
+.heart-burst { position: absolute; font-size: clamp(18px, 4vw, 30px); animation: burst 1.5s ease-out forwards; }
 
 @keyframes burst {
-  0% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--x), var(--y)) scale(0) rotate(720deg);
-    opacity: 0;
-  }
+  from { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) scale(0) rotate(720deg); opacity: 0; }
 }
 
-.floating-hearts {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  top: 0;
-  left: 0;
-}
-
-.floating-heart {
-  position: absolute;
-  font-size: clamp(25px, 5vw, 40px);
-  opacity: 0;
-  animation: floatUp 8s linear infinite;
-}
+.floating-heart { position: absolute; top: 0; opacity: 0; animation: floatUp 8s linear infinite; }
 
 @keyframes floatUp {
-  0% {
-    transform: translateY(100vh) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-100px) rotate(360deg);
-    opacity: 0;
-  }
+  0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
 }
 
 .sparkle {
   position: absolute;
-  width: clamp(6px, 1vw, 10px);
-  height: clamp(6px, 1vw, 10px);
-  background: white;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  animation: sparkle 1s ease-out infinite;
+  background: white;
   box-shadow: 0 0 10px 2px white;
-  z-index: 2;
-}
-
-@keyframes sparkle {
-  0%, 100% { opacity: 0; transform: scale(0); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-.confetti {
-  position: absolute;
-  width: clamp(10px, 2vw, 15px);
-  height: clamp(10px, 2vw, 15px);
   opacity: 0;
-  animation: confettiFall 3s linear infinite;
-  z-index: 1;
+  animation: sparkle 1s ease-out infinite;
 }
+
+@keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(0); } 50% { opacity: 1; transform: scale(1); } }
+
+.confetti { position: absolute; top: 0; opacity: 0; animation: confettiFall 3s linear infinite; }
 
 @keyframes confettiFall {
-  0% {
-    transform: translateY(-100px) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(720deg);
-    opacity: 0;
-  }
+  from { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
 }
 
-.return-button {
-  margin-top: clamp(25px, 5vw, 40px);
-  padding: clamp(12px, 2.5vw, 15px) clamp(25px, 5vw, 40px);
-  background: linear-gradient(135deg, #ff4d6d, #ff1e4d);
-  color: white;
-  border: none;
-  border-radius: 50px;
-  font-size: clamp(1rem, 2vw, 1.2rem);
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 20px rgba(255, 30, 77, 0.3);
-  display: inline-block;
+/* Téléphone en mode paysage */
+@media (max-height: 520px) and (orientation: landscape) {
+  .container { padding: 14px 20px; animation: appear 0.6s ease both; }
+  h1 { font-size: 1.8rem; }
+  .subtitle { margin-top: 4px; font-size: 1rem; }
+  .message-container { margin-top: 10px; }
+  .message { padding: 10px; font-size: 0.95rem; line-height: 1.4; }
+  .message-indicator { margin: 2px 0; }
+  .return-button { margin-top: 10px; }
 }
 
-.return-button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 15px 30px rgba(255, 30, 77, 0.5);
-  background: linear-gradient(135deg, #ff1e4d, #e60039);
+/* Petits écrans : le texte revient à la ligne naturellement */
+@media (max-width: 600px) {
+  .message br { display: none; }
 }
 
-.return-button:active {
-  transform: scale(0.95);
-}
-
-/* Responsive pour très petits écrans */
-@media (max-width: 480px) {
-  .container {
-    padding: 25px 20px;
-    border-radius: 20px;
-  }
-  
-  h1 {
-    font-size: 2rem;
-    padding: 10px;
-  }
-  
-  .subtitle {
-    font-size: 1.2rem;
-    margin-top: 10px;
-  }
-  
-  .message-container {
-    height: 130px;
-    margin: 20px auto;
-  }
-  
-  .message {
-    font-size: 1rem;
-    padding: 15px;
-  }
-  
-  .nav-controls {
-    flex-direction: column;
-    gap: 15px;
-  }
-  
-  .nav-btn {
-    width: 100%;
-    max-width: 280px;
-    margin: 0 auto;
-  }
-  
-  .return-button {
-    width: 100%;
-    max-width: 280px;
-  }
-}
-
-/* Mode paysage sur mobile */
-@media (max-height: 600px) and (orientation: landscape) {
-  body {
-    padding: 10px;
-    min-height: auto;
-  }
-  
-  .container {
-    margin: 10px auto;
-    padding: 20px;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-  
-  h1 {
-    font-size: 2rem;
-    padding: 10px;
-  }
-  
-  .subtitle {
-    font-size: 1.2rem;
-    margin-top: 10px;
-  }
-  
-  .message-container {
-    height: 100px;
-    margin: 15px auto;
-  }
-  
-  .message {
-    font-size: 1rem;
-    padding: 15px;
-  }
-  
-  .nav-controls {
-    margin: 15px auto;
-  }
-  
-  .return-button {
-    margin-top: 20px;
-    padding: 12px 30px;
-  }
-}
-
-/* Pour tablettes */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .container {
-    width: min(90%, 800px);
-    padding: 35px;
-  }
-  
-  h1 {
-    font-size: 3.5rem;
-  }
-  
-  .subtitle {
-    font-size: 1.8rem;
-  }
-  
-  .message {
-    font-size: 1.3rem;
-  }
-}
-
-/* Pour ordinateurs */
-@media (min-width: 1025px) {
-  .container {
-    width: min(80%, 1000px);
-  }
-  
-  .container:hover {
-    transform: translateY(-5px) scale(1.02);
-    transition: transform 0.3s ease;
-  }
-  
-  .nav-btn {
-    min-width: 160px;
-    padding: 15px 30px;
-  }
-}
-
-/* Support du thème sombre */
 @media (prefers-color-scheme: dark) {
-  body {
-    background: linear-gradient(135deg, #1a0006 0%, #33000d 50%, #66001a 100%);
-  }
-  
-  .container {
-    background: rgba(0, 0, 0, 0.3);
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-  
-  .message {
-    background: rgba(0, 0, 0, 0.2);
-  }
-  
-  .nav-btn {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  body { background: linear-gradient(135deg, #1a0006 0%, #33000d 50%, #66001a 100%); }
+  .container { background: rgba(0, 0, 0, 0.3); border-color: rgba(255, 255, 255, 0.2); }
+  .message { background: rgba(0, 0, 0, 0.2); }
+  .nav-btn { background: rgba(255, 255, 255, 0.1); }
 }
 
-/* Optimisation des animations pour mobile */
 @media (prefers-reduced-motion: reduce) {
-  .container,
-  h1,
-  .heart-burst,
-  .floating-heart,
-  .sparkle,
-  .confetti {
-    animation: none;
-  }
-  
-  .return-button:hover,
-  .nav-btn:hover {
-    transform: none;
-  }
-  
-  .message {
-    transition: none;
-  }
-}
-
-/* Correction pour les écrans très étroits */
-@media (max-width: 350px) {
-  .container {
-    padding: 20px 15px;
-  }
-  
-  h1 {
-    font-size: 1.8rem;
-  }
-  
-  .subtitle {
-    font-size: 1rem;
-  }
-  
-  .message {
-    font-size: 0.95rem;
-    padding: 12px;
-  }
-  
-  .nav-btn {
-    padding: 10px 20px;
-    font-size: 0.9rem;
-    min-width: 120px;
-  }
-}
-
-/* Pour éviter les débordements */
-html, body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-/* Style pour le bouton de retour */
-.return-button {
-  position: relative;
-  overflow: hidden;
-}
-
-.return-button:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-  transition: 0.5s;
-}
-
-.return-button:hover:before {
-  left: 100%;
-}
-
-/* Amélioration de la performance sur mobile */
-@media (max-width: 768px) {
-  .floating-heart {
-    font-size: 20px;
-  }
-  
-  .heart-burst {
-    font-size: 18px;
-  }
-  
-  .confetti {
-    width: 8px;
-    height: 8px;
-  }
-}
-
-/* Effet de brillance sur les boutons de navigation */
-.nav-btn::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: 0.5s;
-}
-
-.nav-btn:hover::after {
-  left: 100%;
+  .container, h1 { animation: none; }
+  .message { transition: none; }
 }
 </style>
 </head>
 <body>
 
-<div class="container">
+<main class="container">
   <h1>💖 Elle a dit OUI ! 💖</h1>
   <div class="subtitle">Le plus beau "oui" du monde !</div>
-  
-  <!-- Conteneur pour les messages avec transition -->
-  <div class="message-container">
-    <div class="message active" id="message1">
-      Une histoire d'amour commence aujourd'hui...<br>
-      Que chaque jour soit rempli de rires, de câlins<br>
-      et de moments magiques ensemble !
-    </div>
-    
-    <div class="message" id="message2">
-      Votre histoire d'amour vient de commencer !<br>
-      Que chaque instant soit une nouvelle page<br>
-      dans le plus beau livre jamais écrit 💖
-    </div>
-    
-    <div class="message" id="message3">
-      Félicitations pour ce magnifique début !<br>
-      L'aventure la plus belle est celle qui commence<br>
-      avec un "oui" plein d'amour ✨
-    </div>
-    
-    <div class="message" id="message4">
-      Que la magie de l'amour vous accompagne toujours<br>
-      À travers tous les moments, grands et petits<br>
-      Votre histoire sera unique et merveilleuse 🌟
-    </div>
-    
-    <div class="message" id="message5">
-      Soyez heureux à jamais !<br>
-      Que votre amour grandisse chaque jour<br>
-      Comme une fleur éternellement en fleur 🌹
-    </div>
-  </div>
-  
-  <!-- Indicateur de message -->
-  <div class="message-indicator" id="messageIndicator">
-    <div class="indicator-dot active" data-index="0"></div>
-    <div class="indicator-dot" data-index="1"></div>
-    <div class="indicator-dot" data-index="2"></div>
-    <div class="indicator-dot" data-index="3"></div>
-    <div class="indicator-dot" data-index="4"></div>
-  </div>
-  
-  <!-- Boutons de navigation -->
-  <div class="nav-controls">
-    <button class="nav-btn" onclick="previousMessage()">
-      ◀ Précédent
-    </button>
-    <button class="nav-btn" onclick="nextMessage()">
-      Suivant ▶
-    </button>
-  </div>
-  
-  <button class="return-button" onclick="window.location.href='index.html'">
-    ← Retour à la carte
-  </button>
-</div>
 
-<div class="floating-hearts" id="floatingHearts"></div>
+  <!-- Les espaces avant <br> évitent que les mots se collent sur mobile -->
+  <div class="message-container">
+    <div class="message active"><p>Une histoire d'amour commence aujourd'hui... <br>
+      Que chaque jour soit rempli de rires, de câlins <br>
+      et de moments magiques ensemble !</p></div>
+    <div class="message"><p>Votre histoire d'amour vient de commencer ! <br>
+      Que chaque instant soit une nouvelle page <br>
+      dans le plus beau livre jamais écrit 💖</p></div>
+    <div class="message"><p>Félicitations pour ce magnifique début ! <br>
+      L'aventure la plus belle est celle qui commence <br>
+      avec un "oui" plein d'amour ✨</p></div>
+    <div class="message"><p>Que la magie de l'amour vous accompagne toujours <br>
+      À travers tous les moments, grands et petits <br>
+      Votre histoire sera unique et merveilleuse 🌟</p></div>
+    <div class="message"><p>Soyez heureux à jamais ! <br>
+      Que votre amour grandisse chaque jour <br>
+      Comme une fleur éternellement en fleur 🌹</p></div>
+  </div>
+
+  <div class="message-indicator">
+    <button class="indicator-dot active" aria-label="Message 1"></button>
+    <button class="indicator-dot" aria-label="Message 2"></button>
+    <button class="indicator-dot" aria-label="Message 3"></button>
+    <button class="indicator-dot" aria-label="Message 4"></button>
+    <button class="indicator-dot" aria-label="Message 5"></button>
+  </div>
+
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="previousMessage()">◀ Précédent</button>
+    <button class="nav-btn" onclick="nextMessage()">Suivant ▶</button>
+  </div>
+
+  <button class="return-button" onclick="window.location.href='index.html'">← Retour à la carte</button>
+</main>
+
+<div class="effects" id="effects"></div>
 
 <script>
-// Détection du device pour optimiser les performances
 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const isLowPerformance = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Variables pour gérer les messages
-let currentMessageIndex = 0;
-const totalMessages = 5;
+const messages = document.querySelectorAll('.message');
+const dots = document.querySelectorAll('.indicator-dot');
+let current = 0;
 
-// Fonction pour générer des couleurs aléatoires pastel
-function getRandomColor() {
-  const colors = [
-    "#ff4d6d", "#ff8fab", "#ffccd5", "#ffb3c6",
-    "#ff6b9d", "#ff85a1", "#ff477e", "#ff5d8f",
-    "#ff97b7", "#ffacc5", "#ffcad4"
-  ];
-  return colors[Math.floor(Math.random() * colors.length)];
-}
-
-// Passer au message suivant
-function nextMessage() {
-  const nextIndex = (currentMessageIndex + 1) % totalMessages;
-  showMessage(nextIndex);
-  
-  // Effet sonore doux
-  playNavSound();
-}
-
-// Revenir au message précédent
-function previousMessage() {
-  const prevIndex = currentMessageIndex === 0 ? totalMessages - 1 : currentMessageIndex - 1;
-  showMessage(prevIndex);
-  
-  // Effet sonore doux
-  playNavSound();
-}
-
-// Afficher un message spécifique
 function showMessage(index) {
-  if (index < 0 || index >= totalMessages) return;
-  
-  // Retirer la classe active de tous les messages
-  for (let i = 1; i <= totalMessages; i++) {
-    const message = document.getElementById(`message${i}`);
-    message.classList.remove('active');
-  }
-  
-  // Mettre à jour l'indicateur
-  updateIndicator(currentMessageIndex, false);
-  
-  // Activer le nouveau message
-  currentMessageIndex = index;
-  const newMessage = document.getElementById(`message${index + 1}`);
-  newMessage.classList.add('active');
-  
-  // Mettre à jour l'indicateur
-  updateIndicator(index, true);
+  current = (index + messages.length) % messages.length;
+  messages.forEach((m, i) => m.classList.toggle('active', i === current));
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
 }
 
-// Mettre à jour les indicateurs
-function updateIndicator(index, isActive) {
-  const dots = document.querySelectorAll('.indicator-dot');
-  dots.forEach(dot => dot.classList.remove('active'));
-  
-  if (isActive && dots[index]) {
-    dots[index].classList.add('active');
-  }
-}
+function nextMessage() { showMessage(current + 1); playNotes([600, 800], 0.05, 0.1); }
+function previousMessage() { showMessage(current - 1); playNotes([600, 800], 0.05, 0.1); }
 
-// Effet sonore de navigation
-function playNavSound() {
-  if (isMobile) return; // Éviter les sons automatiques sur mobile
-  
+dots.forEach((dot, i) => dot.addEventListener('click', () => showMessage(i)));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') previousMessage();
+  if (e.key === 'ArrowRight') nextMessage();
+});
+
+// Glisser le doigt pour changer de message
+const zone = document.querySelector('.message-container');
+let startX = 0, startY = 0;
+zone.addEventListener('touchstart', e => {
+  startX = e.touches[0].clientX;
+  startY = e.touches[0].clientY;
+}, { passive: true });
+zone.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  const dy = e.changedTouches[0].clientY - startY;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    dx < 0 ? nextMessage() : previousMessage();
+  }
+}, { passive: true });
+
+// Sons (ordinateur uniquement)
+let audio;
+function playNotes(notes, step, duration) {
+  if (isMobile) return;
   try {
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
-    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.05);
-    
-    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.1);
-  } catch (e) {
-    // Audio non supporté
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    notes.forEach((f, i) => osc.frequency.setValueAtTime(f, audio.currentTime + i * step));
+    gain.gain.setValueAtTime(0.1, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + duration);
+    osc.start();
+    osc.stop(audio.currentTime + duration);
+  } catch (e) { /* audio non supporté */ }
+}
+setTimeout(() => playNotes([523.25, 659.25, 783.99], 0.1, 0.5), 500);
+
+// Décorations, allégées sur les petits écrans
+const effects = document.getElementById('effects');
+const small = window.innerWidth <= 768;
+const colors = ['#ff4d6d', '#ff8fab', '#ffccd5', '#ffb3c6', '#ff6b9d', '#ff477e', '#ff97b7'];
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+function create(className, count, setup) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = className;
+    setup(el);
+    effects.appendChild(el);
   }
 }
 
-// Adapte le nombre d'éléments selon le device
-const heartCount = isMobile ? 40 : 80;
-const floatingHeartCount = isMobile ? 12 : 20;
-const confettiCount = isMobile ? 50 : 100;
-const sparkleCount = isMobile ? 25 : 50;
+if (!reduceMotion) {
+  create('heart-burst', small ? 25 : 80, el => {
+    el.textContent = '💖';
+    el.style.left = '50%';
+    el.style.top = '50%';
+    el.style.setProperty('--x', (Math.random() - 0.5) * window.innerWidth + 'px');
+    el.style.setProperty('--y', -Math.random() * window.innerHeight * 0.6 + 'px');
+    setTimeout(() => el.remove(), 1500);
+  });
 
-// Explosion de cœurs (avec optimisation mobile)
-if (!isLowPerformance) {
-  for(let i = 0; i < heartCount; i++){
-    const heart = document.createElement("div");
-    heart.className = "heart-burst";
-    heart.innerText = "💖";
-    heart.style.left = window.innerWidth/2 + "px";
-    heart.style.top = window.innerHeight/2 + "px";
-    heart.style.color = getRandomColor();
-    heart.style.setProperty("--x", (Math.random()*1000-500) + "px");
-    heart.style.setProperty("--y", (Math.random()*-800-200) + "px");
-    document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 1500);
-  }
-}
+  create('floating-heart', small ? 7 : 20, el => {
+    el.textContent = pick(['💖', '💗', '💓', '💕']);
+    el.style.left = Math.random() * 95 + '%';
+    el.style.fontSize = (small ? 14 : 20) + Math.random() * (small ? 10 : 20) + 'px';
+    el.style.animationDelay = Math.random() * 5 + 's';
+  });
 
-// Cœurs flottants
-const floatingHearts = document.getElementById("floatingHearts");
-if (!isLowPerformance) {
-  for(let i = 0; i < floatingHeartCount; i++){
-    const heart = document.createElement("div");
-    heart.className = "floating-heart";
-    heart.innerText = ["💖", "💗", "💓", "💕"][Math.floor(Math.random()*4)];
-    heart.style.left = Math.random() * 100 + "%";
-    heart.style.color = getRandomColor();
-    heart.style.animationDelay = Math.random() * 5 + "s";
-    heart.style.fontSize = (Math.random() * 20 + (isMobile ? 15 : 20)) + "px";
-    floatingHearts.appendChild(heart);
-  }
-}
+  create('confetti', small ? 25 : 100, el => {
+    const size = (small ? 4 : 6) + Math.random() * (small ? 5 : 9) + 'px';
+    el.style.width = size;
+    el.style.height = size;
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = pick(colors);
+    el.style.animationDelay = Math.random() * 3 + 's';
+  });
 
-// Confettis
-if (!isLowPerformance) {
-  for(let i = 0; i < confettiCount; i++){
-    const confetti = document.createElement("div");
-    confetti.className = "confetti";
-    confetti.style.left = Math.random() * 100 + "%";
-    confetti.style.backgroundColor = getRandomColor();
-    confetti.style.animationDelay = Math.random() * 3 + "s";
-    confetti.style.width = (Math.random() * 10 + (isMobile ? 3 : 5)) + "px";
-    confetti.style.height = (Math.random() * 10 + (isMobile ? 3 : 5)) + "px";
-    document.body.appendChild(confetti);
-  }
-}
-
-// Étincelles autour du texte
-if (!isLowPerformance) {
-  for(let i = 0; i < sparkleCount; i++){
-    const sparkle = document.createElement("div");
-    sparkle.className = "sparkle";
-    sparkle.style.left = Math.random() * 100 + "%";
-    sparkle.style.top = Math.random() * 100 + "%";
-    sparkle.style.animationDelay = Math.random() * 2 + "s";
-    document.body.appendChild(sparkle);
-  }
-}
-
-// Musique d'ambiance (optionnelle)
-function playCelebrationSound() {
-  if (isMobile) return; // Éviter les sons automatiques sur mobile
-  
-  try {
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // Do
-    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // Mi
-    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // Sol
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
-  } catch (e) {
-    // Audio non supporté
-  }
-}
-
-// Jouer le son au chargement (seulement sur desktop)
-if (!isMobile) {
-  setTimeout(playCelebrationSound, 500);
-}
-
-// Gestion du redimensionnement
-function handleResize() {
-  const hearts = document.querySelectorAll('.heart-burst');
-  hearts.forEach(heart => {
-    heart.style.left = window.innerWidth/2 + "px";
-    heart.style.top = window.innerHeight/2 + "px";
+  create('sparkle', small ? 12 : 50, el => {
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = Math.random() * 100 + '%';
+    el.style.animationDelay = Math.random() * 2 + 's';
   });
 }
-
-// Écouter le redimensionnement avec debounce
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(handleResize, 250);
-});
-
-// Gestion de l'orientation
-window.addEventListener('orientationchange', function() {
-  setTimeout(() => {
-    handleResize();
-    const container = document.querySelector('.container');
-    container.style.animation = 'none';
-    setTimeout(() => {
-      container.style.animation = 'float 3s ease-in-out infinite';
-    }, 10);
-  }, 100);
-});
-
-// Touch-friendly pour mobile
-if (isMobile) {
-  const buttons = document.querySelectorAll('.nav-btn, .return-button');
-  buttons.forEach(button => {
-    button.style.minHeight = '44px';
-    button.style.display = 'flex';
-    button.style.alignItems = 'center';
-    button.style.justifyContent = 'center';
-  });
-  
-  const floatingHearts = document.querySelectorAll('.floating-heart');
-  floatingHearts.forEach((heart, index) => {
-    if (index > 6) {
-      heart.style.display = 'none';
-    }
-  });
-}
-
-// Animation de bienvenue
-document.addEventListener('DOMContentLoaded', () => {
-  const container = document.querySelector('.container');
-  container.style.opacity = '0';
-  container.style.transform = 'scale(0.8)';
-  
-  setTimeout(() => {
-    container.style.transition = 'opacity 1s, transform 1s';
-    container.style.opacity = '1';
-    container.style.transform = 'scale(1)';
-    
-    // Ajouter les événements aux indicateurs
-    const indicators = document.querySelectorAll('.indicator-dot');
-    indicators.forEach((dot, index) => {
-      dot.addEventListener('click', () => {
-        showMessage(index);
-      });
-    });
-  }, 300);
-});
-
-// Optimisation pour les appareils à faible puissance
-if (window.matchMedia('(max-width: 768px)').matches) {
-  document.querySelectorAll('.sparkle').forEach(sparkle => {
-    if (Math.random() > 0.5) {
-      sparkle.style.display = 'none';
-    }
-  });
-}
-
-// Navigation au clavier
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') {
-    previousMessage();
-  } else if (e.key === 'ArrowRight') {
-    nextMessage();
-  }
-});
 </script>
 </body>
 </html>
