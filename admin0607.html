@@ -4,97 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin 💗</title>
+<title>Admin</title>
 <style>
+:root{
+  --bg:#f6f6f7; --surface:#fff; --text:#1c1c1e; --muted:#6b6b72;
+  --border:#e4e4e7; --accent:#e11d48; --row-hover:#fafafa; --head:#f1f1f3;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111113; --surface:#1a1a1d; --text:#ececee; --muted:#9a9aa3;
+    --border:#2a2a2f; --accent:#fb7185; --row-hover:#202024; --head:#222226;
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#ffccd5,#ff8fab);min-height:100vh;padding:20px;color:#333}
-.card{background:#fff;border-radius:20px;padding:30px;max-width:1100px;margin:0 auto;box-shadow:0 20px 40px rgba(0,0,0,.15)}
-h1{color:#ff4d6d;margin-bottom:20px;text-align:center}
-.login{display:flex;gap:10px;max-width:420px;margin:0 auto}
-input{flex:1;padding:12px;border:2px solid #ff8fab;border-radius:12px;font-size:16px}
-button{padding:12px 20px;border:none;border-radius:12px;background:#ff4d6d;color:#fff;font-weight:bold;cursor:pointer;font-size:15px}
-button:hover{background:#e60039}
-.err{color:#c33;text-align:center;margin-top:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:25px 0}
-.stat{background:#fff0f3;border-radius:15px;padding:18px;text-align:center}
-.stat b{display:block;font-size:2rem;color:#ff4d6d}
-.tools{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+body{
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;padding:24px;font-size:14px;line-height:1.5;
+}
+.page{max-width:1100px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:600}
+.sub{color:var(--muted);font-size:13px}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px}
+
+/* Connexion */
+#loginBox{max-width:360px;margin:15vh auto 0;padding:24px}
+#loginBox h1{margin-bottom:4px}
+#loginBox .sub{margin-bottom:16px}
+.row{display:flex;gap:8px}
+input{
+  flex:1;min-width:0;padding:9px 12px;font-size:14px;color:var(--text);
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+}
+input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+button{
+  padding:9px 14px;font-size:13px;font-weight:500;cursor:pointer;
+  color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;
+}
+button:hover{background:var(--head)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(.92)}
+.err{color:var(--accent);margin-top:10px;font-size:13px;min-height:1.3em}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px}
+.stat .n{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:12px}
+
+/* Barre d'outils */
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{max-width:260px}
+.spacer{flex:1}
+
+/* Tableau */
 .wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{background:#ff4d6d;color:#fff;padding:10px;text-align:left;white-space:nowrap}
-td{padding:10px;border-bottom:1px solid #eee;white-space:nowrap}
-tr:hover{background:#fff0f3}
+th,td{padding:10px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--border)}
+th{
+  background:var(--head);color:var(--muted);font-size:12px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.03em;cursor:pointer;user-select:none;
+}
+th:hover{color:var(--text)}
+th .arrow{display:inline-block;width:10px;color:var(--accent)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--row-hover)}
+td.num{font-variant-numeric:tabular-nums}
+td.muted{color:var(--muted)}
+.empty{padding:32px;text-align:center;color:var(--muted)}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>📊 Statistiques Valentine</h1>
+<div class="page">
 
-  <div id="loginBox">
-    <div class="login">
-      <input type="password" id="mot" placeholder="Mot secret..." autocomplete="off">
-      <button id="go">Entrer</button>
+  <div id="loginBox" class="panel">
+    <h1>Accès admin</h1>
+    <p class="sub">Entre ton mot secret.</p>
+    <div class="row">
+      <input type="password" id="mot" placeholder="Mot secret" autocomplete="off">
+      <button class="primary" id="go">Entrer</button>
     </div>
     <p class="err" id="err"></p>
   </div>
 
   <div id="dash" class="hidden">
+    <header>
+      <h1>Statistiques Valentine</h1>
+      <span class="sub" id="maj"></span>
+    </header>
+
     <div class="stats">
-      <div class="stat"><b id="sPers">0</b>Personnes</div>
-      <div class="stat"><b id="sOui">0</b>Clics Oui</div>
-      <div class="stat"><b id="sNon">0</b>Clics Non</div>
+      <div class="panel stat"><div class="n" id="sPers">0</div><div class="l">Personnes</div></div>
+      <div class="panel stat"><div class="n" id="sOui">0</div><div class="l">Clics « Oui »</div></div>
+      <div class="panel stat"><div class="n" id="sNon">0</div><div class="l">Clics « Non »</div></div>
     </div>
-    <div class="tools">
-      <button id="csv">📥 Télécharger le CSV</button>
-      <button id="refresh">🔄 Actualiser</button>
-      <button id="out">🚪 Quitter</button>
+
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Rechercher (prénom, ville, pays)">
+      <span class="spacer"></span>
+      <button id="refresh">Actualiser</button>
+      <button id="csv">Télécharger le CSV</button>
+      <button id="out">Quitter</button>
     </div>
-    <div class="wrap">
+
+    <div class="panel wrap">
       <table>
-        <thead><tr>
-          <th>Prénom</th><th>Ville</th><th>Région</th><th>Pays</th>
-          <th>Clics Oui</th><th>Clics Non</th><th>Première visite</th><th>Dernière activité</th>
-        </tr></thead>
+        <thead><tr id="head"></tr></thead>
         <tbody id="rows"></tbody>
       </table>
+      <div class="empty hidden" id="empty">Aucune donnée.</div>
     </div>
   </div>
+
 </div>
 
 <script src="tracker.js"></script>
 <script>
+const COLS = [
+  {k:"prenom", l:"Prénom"},
+  {k:"ville", l:"Ville"},
+  {k:"region", l:"Région"},
+  {k:"pays", l:"Pays"},
+  {k:"clics_oui", l:"Oui", num:true},
+  {k:"clics_non", l:"Non", num:true},
+  {k:"premiere_visite", l:"Première visite", date:true},
+  {k:"derniere_activite", l:"Dernière activité", date:true}
+];
+
 let data = [];
 let motSaisi = "";
+let tri = {k:"derniere_activite", dir:-1};
 const $ = id => document.getElementById(id);
 
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(d){ return d ? new Date(d).toLocaleString("fr-FR") : ""; }
+function fmt(d){ return d ? new Date(d).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}) : ""; }
 
 async function charger(mot){
   const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/get_stats", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": "Bearer " + SUPABASE_ANON_KEY
-    },
+    headers: supaHeaders(),
     body: JSON.stringify({ mot })
   });
   if (!r.ok) throw new Error("refus");
   return r.json();
 }
 
+function lignesVisibles(){
+  const q = $("q").value.trim().toLowerCase();
+  let l = data.filter(x => !q || [x.prenom, x.ville, x.region, x.pays].some(v => (v || "").toLowerCase().includes(q)));
+  const col = COLS.find(c => c.k === tri.k);
+  l.sort((a, b) => {
+    let va = a[tri.k], vb = b[tri.k];
+    if (col.num) return (va - vb) * tri.dir;
+    if (col.date) return (new Date(va) - new Date(vb)) * tri.dir;
+    return String(va ?? "").localeCompare(String(vb ?? ""), "fr") * tri.dir;
+  });
+  return l;
+}
+
 function afficher(){
   $("sPers").textContent = data.length;
-  $("sOui").textContent = data.reduce((a,x)=>a+x.clics_oui,0);
-  $("sNon").textContent = data.reduce((a,x)=>a+x.clics_non,0);
-  $("rows").innerHTML = data.map(x => `<tr>
+  $("sOui").textContent = data.reduce((a, x) => a + x.clics_oui, 0);
+  $("sNon").textContent = data.reduce((a, x) => a + x.clics_non, 0);
+
+  $("head").innerHTML = COLS.map(c =>
+    `<th data-k="${c.k}">${c.l} <span class="arrow">${tri.k === c.k ? (tri.dir > 0 ? "▲" : "▼") : ""}</span></th>`
+  ).join("");
+  document.querySelectorAll("#head th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k;
+    tri = { k, dir: tri.k === k ? -tri.dir : 1 };
+    afficher();
+  });
+
+  const l = lignesVisibles();
+  $("empty").classList.toggle("hidden", l.length > 0);
+  $("rows").innerHTML = l.map(x => `<tr>
     <td><strong>${esc(x.prenom) || "—"}</strong></td>
-    <td>${esc(x.ville)}</td><td>${esc(x.region)}</td><td>${esc(x.pays)}</td>
-    <td>${x.clics_oui}</td><td>${x.clics_non}</td>
-    <td>${fmt(x.premiere_visite)}</td><td>${fmt(x.derniere_activite)}</td></tr>`).join("");
+    <td>${esc(x.ville)}</td><td class="muted">${esc(x.region)}</td><td>${esc(x.pays)}</td>
+    <td class="num">${x.clics_oui}</td><td class="num">${x.clics_non}</td>
+    <td class="muted">${fmt(x.premiere_visite)}</td><td class="muted">${fmt(x.derniere_activite)}</td>
+  </tr>`).join("");
 }
+
+function majHeure(){ $("maj").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); }
 
 async function entrer(){
   $("err").textContent = "";
@@ -103,9 +198,9 @@ async function entrer(){
     data = await charger(motSaisi);
     $("loginBox").classList.add("hidden");
     $("dash").classList.remove("hidden");
-    afficher();
+    afficher(); majHeure();
   } catch(e){
-    $("err").textContent = "Mot secret incorrect ❌";
+    $("err").textContent = "Mot secret incorrect.";
   }
 }
 
@@ -113,7 +208,7 @@ function telechargerCSV(){
   const cell = v => {
     let t = String(v ?? "");
     if (/^[=+\-@]/.test(t)) t = "'" + t; // évite l'injection de formules Excel
-    return '"' + t.replace(/"/g,'""') + '"';
+    return '"' + t.replace(/"/g, '""') + '"';
   };
   const head = ["Prénom","Ville","Région","Pays","Clics Oui","Clics Non","Première visite","Dernière activité"];
   const lines = [head.map(cell).join(";")].concat(
@@ -128,10 +223,16 @@ function telechargerCSV(){
 }
 
 $("go").onclick = entrer;
-$("mot").addEventListener("keydown", e => { if(e.key === "Enter") entrer(); });
+$("mot").addEventListener("keydown", e => { if (e.key === "Enter") entrer(); });
+$("q").addEventListener("input", afficher);
 $("csv").onclick = telechargerCSV;
-$("refresh").onclick = async () => { data = await charger(motSaisi); afficher(); };
-$("out").onclick = () => { motSaisi = ""; data = []; $("mot").value = ""; $("dash").classList.add("hidden"); $("loginBox").classList.remove("hidden"); };
+$("refresh").onclick = async () => {
+  try { data = await charger(motSaisi); afficher(); majHeure(); } catch(e){ $("maj").textContent = "Échec de l'actualisation"; }
+};
+$("out").onclick = () => {
+  motSaisi = ""; data = []; $("mot").value = ""; $("q").value = "";
+  $("dash").classList.add("hidden"); $("loginBox").classList.remove("hidden");
+};
 </script>
 </body>
 </html>
