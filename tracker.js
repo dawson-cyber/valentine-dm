@@ -40,20 +40,28 @@ async function getLocation() {
 }
 
 // type = 'visite' | 'oui' | 'non'
+// Une ligne par personne : les compteurs augmentent côté Supabase.
+// Une "visite" n'est comptée qu'une fois par session (rafraîchir la page ne recompte pas).
 async function track(type, prenom) {
   try {
     const loc = await getLocation();
-    await fetch(SUPABASE_URL + "/rest/v1/events", {
+    let nouvelle = false;
+    if (type === "visite" && !sessionStorage.getItem("vt_visit")) {
+      nouvelle = true;
+      sessionStorage.setItem("vt_visit", "1");
+    }
+    await fetch(SUPABASE_URL + "/rest/v1/rpc/enregistrer", {
       method: "POST",
       keepalive: true, // l'envoi continue même si la page change juste après
-      headers: Object.assign(supaHeaders(), { "Prefer": "return=minimal" }),
+      headers: supaHeaders(),
       body: JSON.stringify({
-        session_id: getSessionId(),
-        prenom: prenom ? String(prenom).slice(0, 50) : null,
-        type: type,
-        ville: loc.ville,
-        region: loc.region,
-        pays: loc.pays
+        p_session: getSessionId(),
+        p_type: type,
+        p_prenom: prenom ? String(prenom).slice(0, 50) : null,
+        p_ville: loc.ville,
+        p_region: loc.region,
+        p_pays: loc.pays,
+        p_nouvelle: nouvelle
       })
     });
   } catch (e) {
