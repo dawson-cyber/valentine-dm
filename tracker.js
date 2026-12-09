@@ -1,5 +1,5 @@
 // ====== À REMPLIR (Supabase > Project Settings > API) ======
-const SUPABASE_URL = "https://okbjgwarhiylsreovtit.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://okbjgwarhiylsreovtit.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_W4qXncgf_HIFDQiDhNjFKQ_7iFemkH6";
 // ============================================================
 
