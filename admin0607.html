@@ -98,6 +98,7 @@ td.muted{color:var(--muted)}
 
     <div class="stats">
       <div class="panel stat"><div class="n" id="sPers">0</div><div class="l">Personnes</div></div>
+      <div class="panel stat"><div class="n" id="sVis">0</div><div class="l">Visites</div></div>
       <div class="panel stat"><div class="n" id="sOui">0</div><div class="l">Clics « Oui »</div></div>
       <div class="panel stat"><div class="n" id="sNon">0</div><div class="l">Clics « Non »</div></div>
     </div>
@@ -128,6 +129,7 @@ const COLS = [
   {k:"ville", l:"Ville"},
   {k:"region", l:"Région"},
   {k:"pays", l:"Pays"},
+  {k:"visites", l:"Visites", num:true},
   {k:"clics_oui", l:"Oui", num:true},
   {k:"clics_non", l:"Non", num:true},
   {k:"premiere_visite", l:"Première visite", date:true},
@@ -173,6 +175,7 @@ function lignesVisibles(){
 
 function afficher(){
   $("sPers").textContent = data.length;
+  $("sVis").textContent = data.reduce((a, x) => a + x.visites, 0);
   $("sOui").textContent = data.reduce((a, x) => a + x.clics_oui, 0);
   $("sNon").textContent = data.reduce((a, x) => a + x.clics_non, 0);
 
@@ -190,7 +193,7 @@ function afficher(){
   $("rows").innerHTML = l.map(x => `<tr>
     <td><strong>${esc(x.prenom) || "—"}</strong></td>
     <td>${esc(x.ville)}</td><td class="muted">${esc(x.region)}</td><td>${esc(x.pays)}</td>
-    <td class="num">${x.clics_oui}</td><td class="num">${x.clics_non}</td>
+    <td class="num">${x.visites}</td><td class="num">${x.clics_oui}</td><td class="num">${x.clics_non}</td>
     <td class="muted">${fmt(x.premiere_visite)}</td><td class="muted">${fmt(x.derniere_activite)}</td>
   </tr>`).join("");
 }
@@ -224,9 +227,9 @@ function telechargerCSV(){
     if (/^[=+\-@]/.test(t)) t = "'" + t; // évite l'injection de formules Excel
     return '"' + t.replace(/"/g, '""') + '"';
   };
-  const head = ["Prénom","Ville","Région","Pays","Clics Oui","Clics Non","Première visite","Dernière activité"];
+  const head = ["Prénom","Ville","Région","Pays","Visites","Clics Oui","Clics Non","Première visite","Dernière activité"];
   const lines = [head.map(cell).join(";")].concat(
-    data.map(x => [x.prenom,x.ville,x.region,x.pays,x.clics_oui,x.clics_non,fmt(x.premiere_visite),fmt(x.derniere_activite)].map(cell).join(";"))
+    data.map(x => [x.prenom,x.ville,x.region,x.pays,x.visites,x.clics_oui,x.clics_non,fmt(x.premiere_visite),fmt(x.derniere_activite)].map(cell).join(";"))
   );
   const blob = new Blob(["\uFEFF" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
   const a = document.createElement("a");
