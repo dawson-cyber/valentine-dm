@@ -1,7 +1,14 @@
 // ====== À REMPLIR (Supabase > Project Settings > API) ======
-const SUPABASE_URL = "https://okbjgwarhiylsreovtit.supabase.co/rest/v1";
+const SUPABASE_URL = "https://okbjgwarhiylsreovtit.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_W4qXncgf_HIFDQiDhNjFKQ_7iFemkH6";
 // ============================================================
+
+// En-têtes compatibles avec l'ancienne clé (anon, commence par eyJ) et la nouvelle (sb_publishable_...)
+function supaHeaders() {
+  const h = { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY };
+  if (SUPABASE_ANON_KEY.startsWith("eyJ")) h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+  return h;
+}
 
 // Identifiant anonyme d'une personne (reste le même sur son navigateur)
 function getSessionId() {
@@ -39,12 +46,7 @@ async function track(type, prenom) {
     await fetch(SUPABASE_URL + "/rest/v1/events", {
       method: "POST",
       keepalive: true, // l'envoi continue même si la page change juste après
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-        "Prefer": "return=minimal"
-      },
+      headers: Object.assign(supaHeaders(), { "Prefer": "return=minimal" }),
       body: JSON.stringify({
         session_id: getSessionId(),
         prenom: prenom ? String(prenom).slice(0, 50) : null,
